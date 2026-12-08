@@ -7,6 +7,7 @@ interface StoreContextValue {
   data: StoreData;
   warning: string | null;
   loading: boolean;
+  loadError: boolean;
   commit: (next: StoreData | ((current: StoreData) => StoreData)) => Promise<boolean>;
   refresh: () => Promise<void>;
 }
@@ -22,17 +23,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState(initialStore);
   const [warning, setWarning] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const latest = useRef(data);
   const version = useRef("");
   const writeQueue = useRef(Promise.resolve());
 
   const refresh = useCallback(async () => {
+    setLoading(true);
     try {
       if (!appConfig.apiBaseUrl) {
         const stored = await loadStore();
         latest.current = stored;
         setData(stored);
         setWarning(null);
+        setLoadError(false);
         return;
       }
       const response = await api.get<StoreResponse>("/api/store/");
@@ -43,8 +47,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       version.current = response.version;
       setData(stored);
       setWarning(null);
+      setLoadError(false);
     } catch (reason) {
       setWarning(reason instanceof Error ? reason.message : "Could not load shared store data.");
+      setLoadError(true);
       throw reason;
     } finally {
       setLoading(false);
@@ -85,7 +91,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return result;
   }, []);
 
-  const value = useMemo(() => ({ data, warning, loading, commit, refresh }), [data, warning, loading, commit, refresh]);
+  const value = useMemo(() => ({ data, warning, loading, loadError, commit, refresh }), [data, warning, loading, loadError, commit, refresh]);
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
 
