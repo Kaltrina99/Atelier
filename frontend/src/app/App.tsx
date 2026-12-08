@@ -13,7 +13,7 @@ import { euro } from "@/features/store/StoreUI";
 type Screen = "home" | "products" | "orders" | "reports" | "collections" | "instagram";
 
 function StoreApp({ onSignOut, email, role, localMode = false }: { onSignOut: () => void; email: string; role: "Owner" | "Staff" | null; localMode?: boolean }) {
-  const { data, commit, warning, loading } = useStore();
+  const { data, commit, warning, loading, loadError, refresh } = useStore();
   const [screen, setScreen] = useState<Screen>("home");
   const t = (sq: string, en: string) => tr(data.language, sq, en);
   useEffect(() => {
@@ -42,6 +42,11 @@ function StoreApp({ onSignOut, email, role, localMode = false }: { onSignOut: ()
   const maxDay = Math.max(...dayLabels.map((day) => day.amount), 1);
   const formatter = new Intl.DateTimeFormat(data.language === "sq" ? "sq-AL" : "en-GB", { day: "numeric", month: "long", year: "numeric" });
   if (loading) return <div className="loading-screen">Atelier <span>{t("Duke hapur dyqanin…", "Opening your store…")}</span></div>;
+  if (loadError) return <div className="loading-screen" role="alert">
+    Atelier
+    <span>{t("Të dhënat nuk mund të ngarkoheshin. Provoni përsëri.", "Your store data could not be loaded. Please try again.")}</span>
+    <button className="button button-dark" onClick={() => void refresh().catch(() => undefined)}>{t("Provo përsëri", "Try again")}</button>
+  </div>;
 
   const nav = [
     { id: "home" as const, label: t("Përmbledhje", "Overview"), icon: "01" },

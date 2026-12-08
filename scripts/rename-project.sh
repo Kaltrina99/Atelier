@@ -3,7 +3,7 @@
 # Usage: ./scripts/rename-project.sh RiskPortal
 set -euo pipefail
 NEW=${1:?New PascalCase name, e.g. RiskPortal}
-OLD=${2:-Starter}
+OLD=${2:-Atelier}
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OLD_K=$(echo "$OLD" | tr '[:upper:]' '[:lower:]'); NEW_K=$(echo "$NEW" | tr '[:upper:]' '[:lower:]')
 PRUNE=( -name node_modules -o -name bin -o -name obj -o -name dist -o -name .git )

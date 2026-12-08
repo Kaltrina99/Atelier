@@ -22,7 +22,8 @@ Local browser data does not automatically transfer to the shared API store; expo
 a JSON backup from Reports before connecting if you want to keep those records.
 
 To start the optional local SQL Server container, set a strong password in
-PowerShell before starting Compose:
+PowerShell before starting Compose. The database port is bound to this computer
+only:
 
 ```powershell
 $env:MSSQL_SA_PASSWORD = "<your strong local password>"
@@ -52,10 +53,10 @@ $env:StoreAuth__SigningKey = "<random secret of at least 32 bytes>"
 $env:StoreAuth__BootstrapEmail = "owner@example.com"
 $env:StoreAuth__BootstrapPassword = "<at least 12 characters>"
 $env:Database__MigrateOnStartup = "true"
-dotnet run --project backend\src\Starter.Api
+dotnet run --project backend\src\Atelier.Api
 ```
 
-The default connection string in `backend\src\Starter.Api\appsettings.json` uses
+The default connection string in `backend\src\Atelier.Api\appsettings.json` uses
 local SQL Server. Set `ConnectionStrings__Default` to your SQL Server connection
 string if needed. The first run applies the checked-in migrations and creates the
 owner account. Bootstrap credentials are only used when there are no existing
@@ -72,7 +73,7 @@ concurrently from multiple API instances:
 
 ```powershell
 dotnet tool restore
-dotnet ef database update --project backend\src\Starter.Api
+dotnet ef database update --project backend\src\Atelier.Api
 ```
 
 ## Deploy
